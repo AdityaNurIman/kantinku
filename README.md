@@ -2,33 +2,6 @@
 
 Aplikasi pemesanan makanan kantin **SMK Airlangga Balikpapan** — dibangun dengan **Laravel 12 + Blade** (monolith, tanpa build step).
 
-## 🌐 Demo Live
-
-### Opsi 1 — Test langsung di browser (GitHub Codespaces) ✅ 100% gratis
-
-[![Open in Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AdityaNurIman/kantinku)
-
-Klik badge di atas (butuh akun GitHub gratis) → Codespace dibuat otomatis:
-dependency ter-install, database di-seed, dan app jalan sendiri di browsermu —
-**tanpa clone repo, tanpa install PHP, tanpa kartu kredit**. Tunggu ±2–3 menit
-sampai tab app terbuka sendiri, lalu login pakai akun demo di bawah.
-
-### Opsi 2 — URL demo live (Zeabur)
-
-Coba aplikasinya langsung tanpa install apa pun:
-
-> **URL demo:** _https://kantinku.zeabur.app_ <!-- TODO: ganti dengan URL asli setelah deploy -->
-
-| Akun demo | Username | Password |
-|-----------|----------|----------|
-| Siswa | `budi` | `budi123` |
-| Penjual Kantin 1 | `kantin` | `kantin123` |
-| Admin | `admin` | `admin123` |
-
-> ⚠️ Catatan free plan Zeabur: service "tidur" setelah beberapa waktu tanpa pengunjung —
-> request pertama bisa lebih lambat beberapa detik (cold start), dan data demo kembali
-> ke kondisi awal setiap server restart. Panduan lengkap: [Deploy](#-deploy-gratis-zeabur).
-
 ## ✨ Fitur
 
 ### 🔑 Umum
@@ -126,42 +99,6 @@ Buka **http://127.0.0.1:8000**
 
 Opsional: isi `GEMINI_API_KEY` di `.env` untuk mengaktifkan fitur Asisten AI
 (model bisa diatur lewat `GEMINI_MODEL`, default `gemini-3.6-flash`).
-
-## ☁️ Deploy Gratis (Zeabur)
-
-Repo ini sudah siap deploy: ada `Dockerfile` (PHP 8.2 + Apache) dan `start.sh`
-(migrasi + seed otomatis saat server start). Platform utama: **Zeabur** —
-free plan **tanpa kartu kredit**, ada region Singapore yang dekat dengan Indonesia.
-
-**Langkah deploy (±5 menit):**
-
-1. Buka [zeabur.com](https://zeabur.com) → **Sign Up** pakai akun GitHub (tanpa kartu)
-2. **Create Project** → pilih region **Singapore (SG)**
-3. **Add Service** → **Git** → pilih repo `kantinku` ini
-4. Zeabur otomatis mendeteksi `Dockerfile` → klik **Deploy**
-5. Tunggu build ±3–5 menit → URL publik muncul (mis. `https://kantinku.zeabur.app`)
-6. (Opsional) tab **Variables** → tambahkan `GEMINI_API_KEY` untuk mengaktifkan Asisten AI
-
-**Catatan penting free plan:**
-
-- Service tidur setelah beberapa waktu tanpa pengunjung → request pertama lambat
-- Disk ephemeral: SQLite di-reset ke data seed setiap server restart/deploy —
-  untuk demo ini justru bagus (data selalu bersih), tapi **bukan** untuk produksi
-- Untuk produksi sungguhan: gunakan disk persisten atau database eksternal
-  (MySQL/PostgreSQL), lalu sesuaikan `DB_CONNECTION` di env var
-
-<details>
-<summary>Alternatif hosting lain</summary>
-
-- **Render** — free 750 jam/bulan tanpa kartu, tapi sebagian pendaftar baru
-  (tergantung region/IP) kena wajib verifikasi kartu. Konfigurasi sudah disiapkan
-  di `render.yaml` (runtime Docker, plan free, health check `/login`).
-- **Railway** — deteksi `Dockerfile` otomatis, trial $5 kredit.
-- **Koyeb / Fly.io** — deploy Docker serupa, free tier terbatas.
-- **VPS biasa** — upload repo, jalankan `composer install --no-dev`,
-  arahkan vhost nginx/Apache ke folder `public/`, selesai.
-
-</details>
 
 ## 👤 Akun Demo
 
