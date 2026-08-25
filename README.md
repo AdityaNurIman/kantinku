@@ -27,6 +27,45 @@ Aplikasi pemesanan makanan kantin **SMK Airlangga Balikpapan** — dibangun deng
 - Kelola pengguna (semua role) + **top-up saldo** siswa
 - Kelola kantin (tambah/ubah/hapus)
 
+## 🖼️ Tangkapan Layar
+
+| | |
+|---|---|
+| ![Halaman login](docs/screenshots/01-login.png) | ![Daftar menu siswa](docs/screenshots/02-siswa-menu.png) |
+| *Halaman login* | *Daftar menu per kantin + filter kategori* |
+| ![Keranjang](docs/screenshots/03-siswa-keranjang.png) | ![Pembayaran QRIS](docs/screenshots/04-siswa-qris.png) |
+| *Keranjang belanja (1 kantin per pesanan)* | *Halaman pembayaran QRIS / saldo* |
+| ![Pesanan sukses](docs/screenshots/05-pesanan-sukses.png) | ![Papan pesanan penjual](docs/screenshots/06-penjual-pesanan.png) |
+| *Sukses bayar + kode pengambilan 4 digit* | *Papan pesanan penjual (realtime)* |
+| ![Dashboard admin](docs/screenshots/07-admin-dashboard.png) | |
+| *Dashboard ringkasan admin* | |
+
+## 💰 Pembayaran
+
+> ⚠️ **Pembayaran QRIS di aplikasi ini adalah SIMULASI — tidak ada uang nyata yang berpindah.**
+
+| Metode | Cara kerja | Status |
+|--------|-----------|--------|
+| **QRIS** | QR code statis dirender server-side (`bacon/bacon-qr-code`). Setelah tombol bayar diklik, pesanan langsung dibuat dan dianggap **lunas** tanpa verifikasi uang masuk. | Simulasi |
+| **Saldo** | Dompet internal. Uang dikelola secara manual: admin melakukan top-up setelah menerima uang tunai/transfer dari siswa. Saldo dipotong otomatis saat pesanan dibuat (dalam satu DB transaction), dan dikembalikan jika pesanan dibatalkan. | Berfungsi penuh (internal) |
+
+Agar QRIS menjadi pembayaran sungguhan, diperlukan integrasi **payment gateway**
+(Midtrans / Xendit / Tripay / Duitku): generate QR dinamis per transaksi +
+webhook untuk verifikasi status pembayaran sebelum pesanan diproses.
+
+## 🔄 Alur Pesanan
+
+```
+Siswa pilih menu → keranjang (1 kantin) → bayar (QRIS/saldo)
+     → status: diproses → siap → selesai
+                                  ↘ dibatalkan (stok & saldo otomatis dikembalikan)
+Pesanan selesai → siswa bisa memberi rating bintang per menu
+```
+
+- Kode pengambilan 4 digit diverifikasi penjual lewat menu "Cek kode"
+- Jadwal ambil opsional (format `HH:MM`)
+- Stok berkurang otomatis saat checkout; menu dengan stok habis tidak bisa dipesan
+
 ## 🍽️ Menu Demo (via seeder)
 
 | Kantin | Isi Menu |
@@ -58,7 +97,8 @@ php artisan serve
 
 Buka **http://127.0.0.1:8000**
 
-Opsional: isi `GEMINI_API_KEY` di `.env` untuk mengaktifkan fitur Asisten AI.
+Opsional: isi `GEMINI_API_KEY` di `.env` untuk mengaktifkan fitur Asisten AI
+(model bisa diatur lewat `GEMINI_MODEL`, default `gemini-3.6-flash`).
 
 ## 👤 Akun Demo
 
@@ -86,7 +126,35 @@ database/seeders/
 ├── DatabaseSeeder.php              # akun demo + 3 kantin
 └── MenuSeeder.php                  # ±76 menu untuk semua kantin
 routes/web.php                      # semua route + middleware role
+tests/Feature/                      # test feature (PHPUnit)
 ```
+
+## 🗄️ Struktur Database
+
+| Tabel | Isi utama |
+|-------|-----------|
+| `users` | `nama`, `username` (unik), `password`, `role` (`siswa`/`penjual`/`admin`), `kelas`, `kantin_id` (untuk penjual), `saldo` |
+| `kantins` | `nama` kantin |
+| `menus` | `nama`, `harga`, `kategori` (makanan/minuman/snack), `emoji`, `stok` (nullable = tak terbatas), `foto`, `tersedia`, `kantin_id` |
+| `orders` | `kode_ambil` (4 digit), `user_id`, `kantin_id`, `siswa_nama`, `siswa_kelas`, `total`, `status` (`diproses`/`siap`/`selesai`/`dibatalkan`), `jadwal_ambil`, `metode_bayar` (`qris`/`saldo`) |
+| `order_items` | snapshot item pesanan: `order_id`, `menu_id`, `nama`, `harga`, `qty` |
+| `saldo_transactions` | mutasi saldo: `jenis` (`topup`/`potong`/`refund`), `jumlah`, `keterangan` |
+| `ratings` | `bintang` (1–5) per menu per pesanan, unik per kombinasi user+order+menu |
+
+## 🔗 Route Utama
+
+| Role | Route | Fungsi |
+|------|-------|--------|
+| Umum | `/login`, `/register` | autentikasi (role baru otomatis `siswa`) |
+| Umum | `/profil`, `/asisten` | profil & chatbot AI |
+| Siswa | `/siswa/menu` → `/siswa/keranjang` → `/siswa/bayar` | alur pemesanan |
+| Siswa | `/siswa/pesanan` | riwayat, pesan lagi, rating |
+| Penjual | `/penjual/pesanan` | papan pesanan, ubah status, cek kode ambil |
+| Penjual | `/penjual/menu` | kelola menu (CRUD + toggle ketersediaan) |
+| Admin | `/admin`, `/admin/laporan` | dashboard & laporan penjualan |
+| Admin | `/admin/pengguna`, `/admin/kantin` | kelola pengguna (+top-up saldo) & kantin |
+
+Semua route dilindungi middleware `auth` + `role:*`. Daftar lengkap ada di `routes/web.php`.
 
 ## 🛠️ Teknologi
 
@@ -94,3 +162,14 @@ routes/web.php                      # semua route + middleware role
 - **SQLite** — file `database/database.sqlite`, dibuat otomatis
 - **bacon/bacon-qr-code** — render QRIS sebagai SVG di sisi server
 - **PHPUnit** — test feature: `php artisan test`
+
+## 🧪 Testing
+
+```bash
+php artisan test
+```
+
+Test feature ada di `tests/Feature/`:
+- `KantinTest.php` — alur inti (auth, pemesanan, pembayaran)
+- `FiturBaruTest.php` — stok, foto menu, jadwal ambil, saldo & rating
+- `ChatTest.php` — asisten AI
