@@ -4,7 +4,16 @@ Aplikasi pemesanan makanan kantin **SMK Airlangga Balikpapan** — dibangun deng
 
 ## 🌐 Demo Live
 
-[![Deploy on Zeabur](https://zeabur.com/button.svg)](https://zeabur.com/)
+### Opsi 1 — Test langsung di browser (GitHub Codespaces) ✅ 100% gratis
+
+[![Open in Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AdityaNurIman/kantinku)
+
+Klik badge di atas (butuh akun GitHub gratis) → Codespace dibuat otomatis:
+dependency ter-install, database di-seed, dan app jalan sendiri di browsermu —
+**tanpa clone repo, tanpa install PHP, tanpa kartu kredit**. Tunggu ±2–3 menit
+sampai tab app terbuka sendiri, lalu login pakai akun demo di bawah.
+
+### Opsi 2 — URL demo live (Zeabur)
 
 Coba aplikasinya langsung tanpa install apa pun:
 
