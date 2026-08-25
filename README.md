@@ -2,6 +2,24 @@
 
 Aplikasi pemesanan makanan kantin **SMK Airlangga Balikpapan** — dibangun dengan **Laravel 12 + Blade** (monolith, tanpa build step).
 
+## 🌐 Demo Live
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AdityaNurIman/kantinku)
+
+Coba aplikasinya langsung tanpa install apa pun:
+
+> **URL demo:** _https://kantinku.onrender.com_ <!-- TODO: ganti dengan URL asli setelah deploy -->
+
+| Akun demo | Username | Password |
+|-----------|----------|----------|
+| Siswa | `budi` | `budi123` |
+| Penjual Kantin 1 | `kantin` | `kantin123` |
+| Admin | `admin` | `admin123` |
+
+> ⚠️ Catatan free tier Render: server "tidur" setelah 15 menit tanpa pengunjung —
+> request pertama bisa lambat ±1 menit (server bangun lagi), dan data demo kembali
+> ke kondisi awal setiap server restart. Panduan lengkap: [Deploy](#-deploy-ke-render-gratis).
+
 ## ✨ Fitur
 
 ### 🔑 Umum
@@ -99,6 +117,45 @@ Buka **http://127.0.0.1:8000**
 
 Opsional: isi `GEMINI_API_KEY` di `.env` untuk mengaktifkan fitur Asisten AI
 (model bisa diatur lewat `GEMINI_MODEL`, default `gemini-3.6-flash`).
+
+## ☁️ Deploy ke Render (Gratis)
+
+Repo ini sudah siap deploy: ada `Dockerfile` (PHP 8.2 + Apache), `render.yaml`
+(blueprint), dan `start.sh` (migrasi + seed otomatis saat server start).
+
+**Cara tercepat — satu klik:**
+
+1. Klik tombol **Deploy to Render** di bagian [Demo Live](#-demo-live) di atas
+2. Login/daftar akun Render (bisa pakai akun GitHub)
+3. Klik **Apply** — Render akan build image & menjalankan app otomatis (±3–5 menit)
+4. Setelah selesai, URL publik muncul (mis. `https://kantinku-xxxx.onrender.com`) — bagikan itu!
+
+**Cara manual:**
+
+1. Daftar di [render.com](https://render.com), hubungkan akun GitHub
+2. **New +** → **Web Service** → pilih repo `kantinku`
+3. Render membaca `render.yaml` otomatis: runtime **Docker**, plan **Free**
+4. (Opsional) isi env var `GEMINI_API_KEY` untuk mengaktifkan Asisten AI
+5. **Create Web Service**
+
+**Catatan penting free tier:**
+
+- Server tidur setelah 15 menit idle → request pertama setelah tidur lambat ±1 menit
+- Disk ephemeral: SQLite di-reset ke data seed setiap server restart/deploy —
+  untuk demo ini justru bagus (data selalu bersih), tapi **bukan** untuk produksi
+- Untuk produksi sungguhan: gunakan disk persisten atau database eksternal
+  (MySQL/PostgreSQL), lalu sesuaikan `DB_CONNECTION` di env var
+
+<details>
+<summary>Alternatif hosting lain</summary>
+
+- **Railway** — deteksi `Dockerfile` otomatis, tinggal "Deploy from GitHub".
+  Trial $5 kredit, setelahnya berbayar.
+- **Koyeb / Fly.io** — deploy Docker serupa, free tier terbatas.
+- **VPS biasa** — upload repo, jalankan `composer install --no-dev`,
+  arahkan vhost nginx/Apache ke folder `public/`, selesai.
+
+</details>
 
 ## 👤 Akun Demo
 

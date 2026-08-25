@@ -46,7 +46,7 @@ class KantinTest extends TestCase
 
         $response = $this->actingAs($budi)->get(route('siswa.menu'));
 
-        $response->assertOk()->assertSee('Nasi Goreng Spesial');
+        $response->assertOk()->assertSee('Indomie Goreng');
     }
 
     public function test_penjual_tidak_bisa_akses_halaman_siswa(): void
@@ -142,11 +142,11 @@ class KantinTest extends TestCase
         $this->actingAs($budi)
             ->get(route('siswa.menu'))
             ->assertOk()
-            ->assertSee('Nasi Goreng Spesial')
+            ->assertSee('Indomie Goreng')
             ->assertSee('Pilih kantin');
 
         $this->get(route('siswa.menu', ['kantin' => 3]))
             ->assertOk()
-            ->assertSee('Bakso Kuah');
+            ->assertSee('Nasi Goreng');
     }
 }

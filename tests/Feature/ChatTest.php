@@ -50,7 +50,7 @@ class ChatTest extends TestCase
         $this->actingAs($this->siswa())
             ->post(route('chat.kirim'), ['pertanyaan' => 'menu apa aja yang ada?'])
             ->assertOk()
-            ->assertJsonPath('jawab', fn ($jawab) => str_contains($jawab, 'Nasi Goreng Spesial') && str_contains($jawab, 'Rp 12.000'));
+            ->assertJsonPath('jawab', fn ($jawab) => str_contains($jawab, 'Air Mineral Botol') && str_contains($jawab, 'Rp 3.000'));
     }
 
     public function test_bisa_tanya_harga_menu_spesifik(): void
@@ -58,9 +58,9 @@ class ChatTest extends TestCase
         $this->seedData();
 
         $this->actingAs($this->siswa())
-            ->post(route('chat.kirim'), ['pertanyaan' => 'harga bakso kuah berapa?'])
+            ->post(route('chat.kirim'), ['pertanyaan' => 'harga nasi kuning berapa?'])
             ->assertOk()
-            ->assertJsonPath('jawab', fn ($jawab) => str_contains($jawab, 'Bakso Kuah') && str_contains($jawab, 'Rp 10.000'));
+            ->assertJsonPath('jawab', fn ($jawab) => str_contains($jawab, 'Nasi Kuning') && str_contains($jawab, 'Rp 10.000'));
     }
 
     public function test_bisa_tanya_saldo(): void
@@ -106,7 +106,7 @@ class ChatTest extends TestCase
         $this->seedData();
         config(['services.gemini.key' => null]);
 
-        foreach (['kapan indonesia merdeka?', 'bagaimana cuaca hari ini?', 'rekomendasi film dong'] as $tanya) {
+        foreach (['kapan indonesia merdeka?', 'siapa presiden pertama indonesia?', 'rekomendasi film dong'] as $tanya) {
             $this->actingAs($this->siswa())
                 ->post(route('chat.kirim'), ['pertanyaan' => $tanya])
                 ->assertOk()
