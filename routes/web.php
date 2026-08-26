@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->group(function () {
     Route::get('/menu', [SiswaMenuController::class, 'index'])->name('menu');
+    Route::get('/menu/cari', [SiswaMenuController::class, 'cari'])->name('menu.cari');
     Route::post('/keranjang/tambah/{menu}', [SiswaMenuController::class, 'tambah'])->name('keranjang.tambah');
     Route::post('/keranjang/kurangi/{menu}', [SiswaMenuController::class, 'kurangi'])->name('keranjang.kurangi');
     Route::post('/keranjang/hapus/{menu}', [SiswaMenuController::class, 'hapus'])->name('keranjang.hapus');

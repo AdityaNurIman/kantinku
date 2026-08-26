@@ -14,11 +14,43 @@ class MenuController extends Controller
 
     public function index(Request $request)
     {
-        $kategori = $request->query('kategori');
-        $kantinId = $request->query('kantin');
-        $cari = trim((string) $request->query('c', ''));
+        [$kantins, $kantin] = $this->ambilKantin($request);
 
+        $cart = session('cart', []);
+        $cartTotal = Menu::whereIn('id', array_keys($cart))->get()->sum(
+            fn (Menu $m) => $m->harga * ($cart[$m->id] ?? 0)
+        );
+
+        return view('siswa.menu', [
+            'kantins' => $kantins,
+            'kantinAktif' => $kantin,
+            'menus' => $this->menusTersaring($request, $kantin),
+            'kategoriAktif' => $this->kategoriAktif($request),
+            'kategoriList' => self::KATEGORI,
+            'cari' => trim((string) $request->query('c', '')),
+            'cart' => $cart,
+            'cartQty' => array_sum($cart),
+            'cartTotal' => $cartTotal,
+        ]);
+    }
+
+    public function cari(Request $request)
+    {
+        [, $kantin] = $this->ambilKantin($request);
+
+        return view('siswa.partials.daftar-menu', [
+            'kantinAktif' => $kantin,
+            'menus' => $this->menusTersaring($request, $kantin),
+            'kategoriAktif' => $this->kategoriAktif($request),
+            'cari' => trim((string) $request->query('c', '')),
+            'cart' => session('cart', []),
+        ]);
+    }
+
+    private function ambilKantin(Request $request): array
+    {
         $kantins = Kantin::orderBy('id')->get();
+        $kantinId = $request->query('kantin');
         $kantin = $kantinId !== null
             ? $kantins->firstWhere('id', (int) $kantinId)
             : $kantins->first();
@@ -27,31 +59,27 @@ class MenuController extends Controller
             abort(404, 'Kantin tidak ditemukan');
         }
 
-        $menus = $kantin->menus()
+        return [$kantins, $kantin];
+    }
+
+    private function kategoriAktif(Request $request): ?string
+    {
+        $kategori = $request->query('kategori');
+
+        return in_array($kategori, self::KATEGORI, true) ? $kategori : null;
+    }
+
+    private function menusTersaring(Request $request, Kantin $kantin)
+    {
+        $cari = trim((string) $request->query('c', ''));
+
+        return $kantin->menus()
             ->where('tersedia', true)
-            ->when(in_array($kategori, self::KATEGORI, true), fn ($q) => $q->where('kategori', $kategori))
+            ->when($this->kategoriAktif($request), fn ($q, $kategori) => $q->where('kategori', $kategori))
             ->when($cari !== '', fn ($q) => $q->where('nama', 'like', "%{$cari}%"))
             ->withAvg('ratings', 'bintang')
             ->orderBy('nama')
             ->get();
-
-        $cart = session('cart', []);
-        $cartQty = array_sum($cart);
-        $cartTotal = Menu::whereIn('id', array_keys($cart))->get()->sum(
-            fn (Menu $m) => $m->harga * ($cart[$m->id] ?? 0)
-        );
-
-        return view('siswa.menu', [
-            'kantins' => $kantins,
-            'kantinAktif' => $kantin,
-            'menus' => $menus,
-            'kategoriAktif' => $kategori,
-            'kategoriList' => self::KATEGORI,
-            'cari' => $cari,
-            'cart' => $cart,
-            'cartQty' => $cartQty,
-            'cartTotal' => $cartTotal,
-        ]);
     }
 
     public function tambah(Request $request, Menu $menu)
