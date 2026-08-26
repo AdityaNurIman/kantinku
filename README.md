@@ -1,7 +1,7 @@
 ---
 title: KantinKu
 emoji: 🍜
-colorFrom: orange
+colorFrom: red
 colorTo: pink
 sdk: docker
 app_port: 8000

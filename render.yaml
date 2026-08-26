@@ -1,23 +1,14 @@
 services:
   - type: web
     name: kantinku
-    runtime: php
+    runtime: docker
     plan: free
-    buildCommand: |
-      composer install --no-dev --optimize-autoloader --no-interaction
-      npm ci
-      npm run build
-    startCommand: |
-      touch database/database.sqlite
-      php artisan migrate --force
-      php artisan storage:link --force
-      php artisan db:seed --force
-      php artisan serve --host=0.0.0.0 --port=$PORT
+    healthCheckPath: /login
     envVars:
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
-        value: false
+        value: "false"
       - key: APP_KEY
         sync: false
       - key: LOG_CHANNEL
