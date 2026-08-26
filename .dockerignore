@@ -1,0 +1,15 @@
+vendor
+node_modules
+.env
+.env.*
+!.env.example
+database/database.sqlite
+database/database.sqlite-journal
+public/build
+public/hot
+public/storage
+storage/logs/*.log
+tests
+docs
+.github
+.git

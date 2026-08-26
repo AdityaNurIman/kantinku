@@ -1,7 +1,8 @@
 # Panduan Deploy KantinKu (Gratis)
 
-Aplikasi ini bisa online gratis lewat **Railway** (disarankan) atau **Render**.
-Keduanya deploy langsung dari repo GitHub.
+Aplikasi ini bisa online gratis lewat **Koyeb** (tanpa kartu kredit),
+**Railway**, atau **Render**. Semua deploy langsung dari repo GitHub.
+Repo sudah berisi `Dockerfile` (untuk Koyeb), `railway.json`, dan `render.yaml`.
 
 ---
 
@@ -10,8 +11,7 @@ Keduanya deploy langsung dari repo GitHub.
 ```bash
 git add -A
 git commit -m "Siapkan deployment"
-git remote add origin https://github.com/USERNAME/kantinku.git
-git push -u origin main
+git push
 ```
 
 Buat APP_KEY dulu di komputer ini (nanti dipakai di hosting):
@@ -26,7 +26,35 @@ Simpan output-nya (dimulai dengan `base64:...`).
 
 ---
 
-## 1. Railway (Disarankan — data tetap aman)
+## 1. Koyeb (Tanpa kartu kredit — disarankan)
+
+1. Buka [app.koyeb.com](https://app.koyeb.com) → **Sign up with GitHub**.
+2. **Create App / Overview → Create Web Service** → pilih repo `kantinku`
+   (klik *Configure GitHub access* bila diminta).
+3. **Builder**: pilih **Dockerfile** (biasanya terdeteksi otomatis).
+4. **Exposed port**: `8000`, protocol `HTTP`.
+5. **Health check** (opsional tapi bagus): path `/up`.
+6. Tambahkan **Environment variables**:
+
+   | Variable | Nilai |
+   |---|---|
+   | `APP_KEY` | hasil dari `php artisan key:generate --show` |
+   | `APP_ENV` | `production` |
+   | `APP_DEBUG` | `false` |
+   | `LOG_CHANNEL` | `stderr` |
+
+7. **Instance**: pilih yang **Free** → klik **Deploy**.
+8. Tunggu build ±5 menit, lalu buka URL `https://<nama-app>.koyeb.app`.
+9. Login: `admin/admin123` (admin), `budi/budi123` (siswa).
+
+### Catatan penting Koyeb free
+- Database SQLite & foto tersimpan di container → kembali kosong setiap kali
+  deploy ulang (cukup untuk demo; data transaksi live tidak tahan lama).
+- Instance free "tidur" saat idle; request pertama agak lambat.
+
+---
+
+## 2. Railway (Trial $5 — data tetap aman)
 
 Repo ini sudah berisi `railway.json` (build + start otomatis).
 
@@ -64,7 +92,7 @@ Repo ini sudah berisi `railway.json` (build + start otomatis).
 
 ---
 
-## 2. Render (Alternatif)
+## 3. Render (Alternatif)
 
 Repo ini sudah berisi `render.yaml` (Blueprint).
 
