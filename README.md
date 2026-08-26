@@ -1,3 +1,13 @@
+---
+title: KantinKu
+emoji: 🍜
+colorFrom: orange
+colorTo: pink
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # KantinKu 🍜
 
 Aplikasi pemesanan makanan kantin **SMK Airlangga Balikpapan** — dibangun dengan **Laravel 12 + Blade** (monolith, tanpa build step).

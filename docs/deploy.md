@@ -26,33 +26,45 @@ Simpan output-nya (dimulai dengan `base64:...`).
 
 ---
 
-## 1. Koyeb (Tanpa kartu kredit — disarankan)
+## 1. Hugging Face Spaces (Tanpa kartu kredit — disarankan)
 
-1. Buka [app.koyeb.com](https://app.koyeb.com) → **Sign up with GitHub**.
-2. **Create App / Overview → Create Web Service** → pilih repo `kantinku`
-   (klik *Configure GitHub access* bila diminta).
-3. **Builder**: pilih **Dockerfile** (biasanya terdeteksi otomatis).
-4. **Exposed port**: `8000`, protocol `HTTP`.
-5. **Health check** (opsional tapi bagus): path `/up`.
-6. Tambahkan **Environment variables**:
+> Catatan: Koyeb sudah menutup plan gratis untuk pengguna baru sejak
+> diakuisisi Mistral AI (Feb 2026), jadi tidak dipakai lagi.
 
-   | Variable | Nilai |
+1. Buka [huggingface.co](https://huggingface.co) → **Sign up with GitHub**.
+2. Klik **New Space** → isi:
+   - Space name: `kantinku`
+   - SDK: **Docker** → template **Blank**
+   - Visibility: Public (gratis hanya untuk public)
+3. Buat token write: [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
+   → **Create new token** → type **Write** → simpan.
+4. Dari folder proyek di komputer, hubungkan repo ke Space lalu push:
+   ```bash
+   git remote add space https://huggingface.co/spaces/USERNAME/kantinku
+   git push space main
+   ```
+   Saat diminta login: username = username HF kamu,
+   password = token Write tadi.
+5. Tunggu build ±5 menit (tab **App** menampilkan log "Building").
+6. Buka **Settings** Space → **Variables and secrets** → tambahkan **Secrets**:
+
+   | Name | Value |
    |---|---|
    | `APP_KEY` | hasil dari `php artisan key:generate --show` |
    | `APP_ENV` | `production` |
    | `APP_DEBUG` | `false` |
    | `LOG_CHANNEL` | `stderr` |
 
-7. **Instance**: pilih yang **Free** → klik **Deploy**.
-8. Tunggu build ±5 menit, lalu buka URL `https://<nama-app>.koyeb.app`.
-9. Login: `admin/admin123` (admin), `budi/budi123` (siswa).
+7. Aplikasi online di `https://USERNAME-kantinku.hf.space`.
+   Login: `admin/admin123` (admin), `budi/budi123` (siswa).
 
-### Catatan penting Koyeb free
-- Database SQLite & foto tersimpan di container → kembali kosong setiap kali
-  deploy ulang (cukup untuk demo; data transaksi live tidak tahan lama).
-- Instance free "tidur" saat idle; request pertama agak lambat.
+### Update aplikasi setelahnya
+Cukup `git push` ke GitHub seperti biasa, lalu `git push space main`
+untuk memperbarui versi online.
 
----
+### Catatan penting HF free
+- Database SQLite & foto reset tiap restart/deploy (cukup untuk demo).
+- Repo tampil publik di halaman Space.
 
 ## 2. Railway (Trial $5 — data tetap aman)
 

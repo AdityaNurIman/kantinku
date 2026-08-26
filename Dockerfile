@@ -23,7 +23,13 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progre
 COPY . .
 COPY --from=assets /app/public/build ./public/build
 
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views \
+        storage/logs storage/app/public bootstrap/cache database public \
+    && chown -R 1000:1000 storage bootstrap/cache database public
+
 ENV PORT=8000
 EXPOSE 8000
+
+USER 1000
 
 CMD ["sh", "-c", "touch database/database.sqlite && php artisan migrate --force && php artisan storage:link --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=${PORT}"]
