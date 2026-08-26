@@ -51,11 +51,9 @@ Repo ini sudah berisi `railway.json` (build + start otomatis).
 5. Tunggu build selesai, lalu **Settings → Networking → Generate Domain**.
 6. Salin domain tersebut ke variable `APP_URL` (mis. `https://kantinku.up.railway.app`)
    agar link & QRIS memakai alamat benar.
-7. Isi data awal sekali saja lewat **Railway Shell** (tab service):
-   ```bash
-   php artisan db:seed --force
-   ```
-8. Selesai! Buka domain Railway → login seperti biasa
+7. Selesai! Data awal (akun & menu demo) ter-seed **otomatis** saat pertama
+   kali start — hanya jika database masih kosong.
+   Buka domain Railway → login seperti biasa
    (`admin/admin123`, `budi/budi123`, dll).
 
 ### Catatan penting Railway
@@ -74,10 +72,7 @@ Repo ini sudah berisi `render.yaml` (Blueprint).
 2. Buka [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint**
    → pilih repo `kantinku`.
 3. Isi `APP_KEY` saat diminta (dari langkah persiapan).
-4. Deploy, lalu jalankan seed sekali dari **Shell**:
-   ```bash
-   php artisan db:seed --force
-   ```
+4. Deploy — data awal ter-seed otomatis saat aplikasi start pertama kali.
 5. Salin URL aplikasi ke env var `APP_URL` lalu deploy ulang.
 
 ### Catatan penting Render

@@ -10,6 +10,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        if (Kantin::exists() || User::exists()) {
+            return;
+        }
+
         $kantin1 = Kantin::create(['nama' => 'Kantin 1']);
         $kantin2 = Kantin::create(['nama' => 'Kantin 2']);
         $kantin3 = Kantin::create(['nama' => 'Kantin 3']);
