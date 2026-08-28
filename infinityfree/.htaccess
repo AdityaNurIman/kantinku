@@ -7,21 +7,25 @@
 <FilesMatch "^\.env">
     Require all denied
 </FilesMatch>
-<FilesMatch "^(migrate-once\.php|\.htaccess|artisan|composer\.json|composer\.lock|package\.json|package-lock\.json|\.gitignore)$">
+<FilesMatch "^(artisan|composer\.json|composer\.lock|package\.json|package-lock\.json|\.gitignore)$">
     Require all denied
 </FilesMatch>
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Jangan proses ulang kalau request sudah mengarah ke public/
+    # 1. Request yang sudah mengarah ke public/ biarkan apa adanya.
     RewriteCond %{REQUEST_URI} ^/public/
     RewriteRule ^(.*)$ - [L]
 
-    # Jika file benar-benar ada di dalam public/, langsung sajikan.
+    # 2. File yang benar-benar ada di root htdocs (mis. migrate-once.php) sajikan langsung.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^(.*)$ - [L]
+
+    # 3. File yang ada di dalam public/ sajikan langsung.
     RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
     RewriteRule ^(.*)$ public/$1 [L]
 
-    # Sisanya (termasuk "/") lempar ke public/index.php (Laravel front controller).
+    # 4. Sisanya (termasuk "/") lempar ke public/index.php (Laravel front controller).
     RewriteRule ^(.*)$ public/index.php [L]
 </IfModule>
