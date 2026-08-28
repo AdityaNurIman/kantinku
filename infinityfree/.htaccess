@@ -14,13 +14,14 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Jika file/dir benar-benar ada di dalam public/, langsung sajikan.
-    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]
-    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -d
+    # Jangan proses ulang kalau request sudah mengarah ke public/
+    RewriteCond %{REQUEST_URI} ^/public/
+    RewriteRule ^(.*)$ - [L]
+
+    # Jika file benar-benar ada di dalam public/, langsung sajikan.
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
     RewriteRule ^(.*)$ public/$1 [L]
 
-    # Sisanya (route Laravel) lempar ke public/index.php
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
+    # Sisanya (termasuk "/") lempar ke public/index.php (Laravel front controller).
     RewriteRule ^(.*)$ public/index.php [L]
 </IfModule>
