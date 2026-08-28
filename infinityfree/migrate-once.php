@@ -25,8 +25,8 @@ $kernel->bootstrap();
 use Illuminate\Support\Facades\Artisan;
 
 try {
-    Artisan::call('migrate', ['--force' => true]);
-    echo '<pre>=== migrate ===' . "\n" . Artisan::output() . '</pre>';
+    Artisan::call('migrate:fresh', ['--force' => true]);
+    echo '<pre>=== migrate:fresh ===' . "\n" . Artisan::output() . '</pre>';
 } catch (\Throwable $e) {
     echo '<pre>migrate ERROR: ' . $e->getMessage() . '</pre>';
 }
@@ -43,8 +43,27 @@ try {
     Artisan::call('storage:link', ['--force' => true]);
     echo '<pre>=== storage:link ===' . "\n" . Artisan::output() . '</pre>';
 } catch (\Throwable $e) {
-    echo '<pre>storage:link dilewati (symlink tidak diizinkan): ' . $e->getMessage() . '</pre>';
-    echo '<p>Alternatif: copy isi <code>storage/app/public</code> ke <code>public/storage</code> secara manual.</p>';
+    // Fallback: copy isi storage/app/public ke public/storage secara manual.
+    $src = __DIR__ . '/storage/app/public';
+    $dst = __DIR__ . '/public/storage';
+    if (is_dir($src)) {
+        if (!is_dir($dst)) {
+            mkdir($dst, 0755, true);
+        }
+        $rii = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS));
+        foreach ($rii as $file) {
+            if ($file->isFile()) {
+                $target = $dst . '/' . $rii->getSubPathName();
+                if (!is_dir(dirname($target))) {
+                    mkdir(dirname($target), 0755, true);
+                }
+                copy($file->getPathname(), $target);
+            }
+        }
+        echo '<pre>=== storage:link (copy fallback) selesai ===</pre>';
+    } else {
+        echo '<pre>storage:link dilewati: ' . $e->getMessage() . '</pre>';
+    }
 }
 
 echo '<p><strong>SELESAI.</strong> Hapus migrate-once.php sekarang!</p>';
