@@ -25,8 +25,16 @@ $kernel->bootstrap();
 use Illuminate\Support\Facades\Artisan;
 
 try {
-    Artisan::call('migrate:fresh', ['--force' => true]);
-    echo '<pre>=== migrate:fresh ===' . "\n" . Artisan::output() . '</pre>';
+    // Hapus semua tabel dulu (shared host kadang gagal drop lewat migrate:fresh).
+    \Illuminate\Support\Facades\Schema::dropAllTables();
+    echo '<pre>=== dropAllTables: ok ===</pre>';
+} catch (\Throwable $e) {
+    echo '<pre>dropAllTables dilewati: ' . $e->getMessage() . '</pre>';
+}
+
+try {
+    Artisan::call('migrate', ['--force' => true]);
+    echo '<pre>=== migrate ===' . "\n" . Artisan::output() . '</pre>';
 } catch (\Throwable $e) {
     echo '<pre>migrate ERROR: ' . $e->getMessage() . '</pre>';
 }
