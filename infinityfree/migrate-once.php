@@ -23,15 +23,29 @@ $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 
+// Buang config cache usang biar setting terbaru (termasuk engine InnoDB) kebaca.
+@unlink(__DIR__ . '/bootstrap/cache/config.php');
+@unlink(__DIR__ . '/bootstrap/cache/services.php');
+
+echo '<pre>=== MIGRATE-ONCE v3 ===</pre>';
+
+// 1. Hapus SEMUA tabel secara mentah (lewati error kalau ada).
 try {
-    // Hapus semua tabel dulu (shared host kadang gagal drop lewat migrate:fresh).
-    \Illuminate\Support\Facades\Schema::dropAllTables();
-    echo '<pre>=== dropAllTables: ok ===</pre>';
+    DB::statement('SET FOREIGN_KEY_CHECKS=0');
+    $tables = DB::select('SHOW TABLES');
+    $key = 'Tables_in_' . DB::getDatabaseName();
+    foreach ($tables as $t) {
+        DB::statement('DROP TABLE IF EXISTS `' . $t->$key . '`');
+    }
+    DB::statement('SET FOREIGN_KEY_CHECKS=1');
+    echo '<pre>=== drop tables: ok (' . count($tables) . ' tabel) ===</pre>';
 } catch (\Throwable $e) {
-    echo '<pre>dropAllTables dilewati: ' . $e->getMessage() . '</pre>';
+    echo '<pre>drop tables ERROR: ' . $e->getMessage() . '</pre>';
 }
 
+// 2. Migrasi bersih.
 try {
     Artisan::call('migrate', ['--force' => true]);
     echo '<pre>=== migrate ===' . "\n" . Artisan::output() . '</pre>';
@@ -39,6 +53,7 @@ try {
     echo '<pre>migrate ERROR: ' . $e->getMessage() . '</pre>';
 }
 
+// 3. Seed.
 try {
     Artisan::call('db:seed', ['--force' => true]);
     echo '<pre>=== seed ===' . "\n" . Artisan::output() . '</pre>';
@@ -46,19 +61,20 @@ try {
     echo '<pre>seed ERROR: ' . $e->getMessage() . '</pre>';
 }
 
-// storage:link sering gagal kalau symlink() di-disable oleh shared host.
+// 4. storage:link sering gagal kalau symlink() di-disable oleh shared host.
 try {
     Artisan::call('storage:link', ['--force' => true]);
     echo '<pre>=== storage:link ===' . "\n" . Artisan::output() . '</pre>';
 } catch (\Throwable $e) {
-    // Fallback: copy isi storage/app/public ke public/storage secara manual.
     $src = __DIR__ . '/storage/app/public';
     $dst = __DIR__ . '/public/storage';
     if (is_dir($src)) {
         if (!is_dir($dst)) {
             mkdir($dst, 0755, true);
         }
-        $rii = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS));
+        $rii = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS)
+        );
         foreach ($rii as $file) {
             if ($file->isFile()) {
                 $target = $dst . '/' . $rii->getSubPathName();
@@ -68,9 +84,9 @@ try {
                 copy($file->getPathname(), $target);
             }
         }
-        echo '<pre>=== storage:link (copy fallback) selesai ===</pre>';
+        echo '<pre>=== storage copy fallback: ok ===</pre>';
     } else {
-        echo '<pre>storage:link dilewati: ' . $e->getMessage() . '</pre>';
+        echo '<pre>storage dilewati: ' . $e->getMessage() . '</pre>';
     }
 }
 
