@@ -17,7 +17,11 @@
             <p style="font-weight: 700; color: var(--oranye-tua); margin-bottom: 6px;">🏪 Pesanan dari {{ $kantin->nama }}</p>
             @foreach ($lines as $line)
                 <div class="baris-keranjang">
-                    <span style="font-size: 1.7rem;">{{ $line['menu']->emoji }}</span>
+                    @if ($line['menu']->foto)
+                        <img src="{{ asset('storage/'.$line['menu']->foto) }}" alt="{{ $line['menu']->nama }}" class="foto-kecil">
+                    @else
+                        <span class="foto-kecil-kosong">🍽️</span>
+                    @endif
                     <div style="flex: 1;">
                         <div style="font-weight: 700;">{{ $line['menu']->nama }}</div>
                         <div style="font-size: .84rem; color: var(--abu);">{{ rupiah($line['menu']->harga) }} / porsi</div>
@@ -52,7 +56,7 @@
         </div>
 
         <a href="{{ route('siswa.bayar') }}" class="btn btn-hijau btn-block" style="margin-top: 16px; padding: 14px; font-size: 1rem;">
-            Bayar via QRIS →
+            Bayar →
         </a>
     @endif
 </div>

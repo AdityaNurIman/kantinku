@@ -26,9 +26,9 @@
                 <tr>
                     <td>
                         @if ($menu->foto)
-                            <img src="{{ asset('storage/'.$menu->foto) }}" alt="" style="width: 34px; height: 34px; object-fit: cover; border-radius: 10px; margin-right: 8px; vertical-align: middle;">
+                            <img src="{{ asset('storage/'.$menu->foto) }}" class="foto-kecil" style="margin-right: 8px; vertical-align: middle;">
                         @else
-                            <span style="font-size: 1.4rem; margin-right: 8px;">{{ $menu->emoji }}</span>
+                            <span class="foto-kecil-kosong" style="margin-right: 8px; vertical-align: middle;">🍽️</span>
                         @endif
                         <span style="{{ $menu->tersedia ? '' : 'text-decoration: line-through;' }}">{{ $menu->nama }}</span>
                     </td>

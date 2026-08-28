@@ -28,10 +28,23 @@ if (! function_exists('status_badge')) {
     function status_badge(string $status): string
     {
         return match ($status) {
+            'menunggu' => 'badge-kuning',
             'diproses' => 'badge-kuning',
             'siap' => 'badge-biru',
             'selesai' => 'badge-hijau',
             'dibatalkan' => 'badge-merah',
+        };
+    }
+}
+
+if (! function_exists('metodeLabel')) {
+    function metodeLabel(string $metode): string
+    {
+        return match ($metode) {
+            'saldo' => 'Saldo KantinKu',
+            'qris' => 'QRIS',
+            'cash' => 'Cash (Kasir)',
+            default => $metode,
         };
     }
 }

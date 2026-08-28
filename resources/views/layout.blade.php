@@ -432,12 +432,49 @@
         }
 
         /* ===== Fitur: foto, stok, rating, saldo ===== */
+        .bingkai-foto {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(249, 115, 22, .12), rgba(236, 72, 153, .12));
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6);
+            display: grid;
+            place-items: center;
+        }
         .foto-menu {
-            width: 68px;
-            height: 68px;
+            width: 100%;
+            height: 100%;
             object-fit: cover;
-            border-radius: 20px;
-            box-shadow: 0 4px 14px rgba(139, 92, 246, .18);
+            display: block;
+        }
+        .foto-kosong {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--abu);
+            font-size: .76rem;
+            font-weight: 700;
+            padding: 6px;
+        }
+        .foto-kecil {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .foto-kecil-kosong {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, rgba(249, 115, 22, .14), rgba(236, 72, 153, .14));
+            font-size: 1.1rem;
         }
         .stok-menu {
             font-size: .72rem;

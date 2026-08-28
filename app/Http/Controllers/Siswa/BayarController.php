@@ -45,13 +45,14 @@ class BayarController extends Controller
         }
 
         $data = $request->validate([
-            'metode' => ['nullable', 'in:qris,saldo'],
+            'metode' => ['nullable', 'in:qris,saldo,cash'],
             'jadwal_ambil' => ['nullable', 'date_format:H:i'],
         ]);
 
         $metode = $data['metode'] ?? 'qris';
+        $status = $metode === 'cash' ? 'menunggu' : 'diproses';
 
-        $hasil = DB::transaction(function () use ($cart, $user, $data, $metode) {
+        $hasil = DB::transaction(function () use ($cart, $user, $data, $metode, $status) {
             $menus = Menu::whereKey(array_keys($cart))->where('tersedia', true)->get();
 
             if ($menus->isEmpty()) {
@@ -91,7 +92,7 @@ class BayarController extends Controller
                 'siswa_nama' => $user->nama,
                 'siswa_kelas' => $user->kelas,
                 'total' => $total,
-                'status' => 'diproses',
+                'status' => $status,
                 'jadwal_ambil' => $data['jadwal_ambil'] ?? null,
                 'metode_bayar' => $metode,
             ]);

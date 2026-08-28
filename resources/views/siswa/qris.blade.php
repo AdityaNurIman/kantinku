@@ -33,15 +33,28 @@
                     <span style="font-weight: 700;">💰 Saldo KantinKu</span>
                     <span style="margin-left: auto; font-size: .78rem; color: var(--abu);">{{ rupiah($saldo) }}</span>
                 </label>
+                <label style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid rgba(139,92,246,.2); border-radius: 12px; background: rgba(255,255,255,.6); cursor: pointer; margin-top: 8px;">
+                    <input type="radio" name="metode" value="cash">
+                    <span style="font-weight: 700;">💵 Bayar Cash</span>
+                    <span style="margin-left: auto; font-size: .78rem; color: var(--abu);">bayar di kasir</span>
+                </label>
                 @if ($saldo < $total)
                     <div class="error-text">Saldo kurang {{ rupiah($total - $saldo) }} — minta top-up ke admin</div>
                 @endif
             </div>
 
-            <div style="margin: 18px auto 6px; padding: 16px; border: 2px solid rgba(139,92,246,.22); border-radius: 22px; display: inline-block; background: #fff; box-shadow: 0 12px 32px rgba(139,92,246,.16);">
-                {!! qr_svg('QRIS-SIMULASI|KANTINKU|' . strtoupper(str_replace(' ', '', $kantin->nama)) . '|TOTAL:' . $total . '|WAKTU:' . now()->toIso8601String()) !!}
+            <div id="area-qris">
+                <div style="margin: 18px auto 6px; padding: 16px; border: 2px solid rgba(139,92,246,.22); border-radius: 22px; display: inline-block; background: #fff; box-shadow: 0 12px 32px rgba(139,92,246,.16);">
+                    {!! qr_svg('QRIS-SIMULASI|KANTINKU|' . strtoupper(str_replace(' ', '', $kantin->nama)) . '|TOTAL:' . $total . '|WAKTU:' . now()->toIso8601String()) !!}
+                </div>
+                <p style="font-size: .8rem; color: var(--abu);">Simulasi QRIS — bukan QR resmi.</p>
             </div>
-            <p style="font-size: .8rem; color: var(--abu);">Simulasi QRIS — bukan QR resmi.</p>
+
+            <div id="area-cash" style="display: none; margin: 18px 0 6px; padding: 16px; border: 2px dashed rgba(249,115,22,.4); border-radius: 18px; background: rgba(255, 237, 213, .6);">
+                <div style="font-size: 2rem;">💵</div>
+                <p style="font-weight: 700; margin-top: 4px;">Bayar di kasir kantin</p>
+                <p style="font-size: .84rem; color: var(--abu);">Tunjukkan <strong>kode pengambilan</strong> ke penjual, lalu bayar <strong>{{ rupiah($total) }}</strong> saat mengambil pesanan.</p>
+            </div>
 
             <button type="submit" class="btn btn-hijau btn-block" style="padding: 13px; font-size: .95rem; margin-top: 12px;">
                 ✅ Bayar Sekarang
@@ -50,4 +63,21 @@
         <a href="{{ route('siswa.keranjang') }}" class="btn btn-abu btn-sm" style="margin-top: 10px;">Batalkan Pembayaran</a>
     </div>
 </div>
+
+<script>
+    (() => {
+        const radios = document.querySelectorAll('input[name="metode"]');
+        const areaQris = document.getElementById('area-qris');
+        const areaCash = document.getElementById('area-cash');
+
+        const sinkron = () => {
+            const nilai = document.querySelector('input[name="metode"]:checked')?.value;
+            areaQris.style.display = nilai === 'cash' ? 'none' : '';
+            areaCash.style.display = nilai === 'cash' ? '' : 'none';
+        };
+
+        radios.forEach((r) => r.addEventListener('change', sinkron));
+        sinkron();
+    })();
+</script>
 @endsection

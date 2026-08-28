@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
         User::create(['nama' => 'Bu Sari', 'username' => 'kantin', 'password' => 'kantin123', 'role' => 'penjual', 'kelas' => '-', 'kantin_id' => $kantin1->id]);
         User::create(['nama' => 'Pak Joko', 'username' => 'kantin2', 'password' => 'kantin123', 'role' => 'penjual', 'kelas' => '-', 'kantin_id' => $kantin2->id]);
         User::create(['nama' => 'Bu Rina', 'username' => 'kantin3', 'password' => 'kantin123', 'role' => 'penjual', 'kelas' => '-', 'kantin_id' => $kantin3->id]);
-        User::create(['nama' => 'Budi Santoso', 'username' => 'budi', 'password' => 'budi123', 'role' => 'siswa', 'kelas' => 'XII IPA 1', 'saldo' => 50000]);
+        User::create(['nama' => 'Budi Pratama', 'username' => 'budi', 'password' => 'budi123', 'role' => 'siswa', 'kelas' => 'XII IPA 1', 'saldo' => 50000]);
 
         $this->call(MenuSeeder::class);
     }

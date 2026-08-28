@@ -36,6 +36,7 @@ class Order extends Model
     public static function statusLabel(string $status): string
     {
         return match ($status) {
+            'menunggu' => 'Menunggu Kasir',
             'diproses' => 'Diproses',
             'siap' => 'Siap Diambil',
             'selesai' => 'Selesai',

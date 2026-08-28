@@ -13,7 +13,7 @@
 
     <div style="margin-bottom: 16px;">
         <a href="{{ route('penjual.pesanan') }}" class="chip {{ ! $filter ? 'aktif' : '' }}">Semua</a>
-        @foreach (['diproses' => 'Diproses', 'siap' => 'Siap Diambil', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'] as $s => $label)
+        @foreach (['menunggu' => 'Menunggu Kasir', 'diproses' => 'Diproses', 'siap' => 'Siap Diambil', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'] as $s => $label)
             <a href="{{ route('penjual.pesanan', ['status' => $s]) }}" class="chip {{ $filter === $s ? 'aktif' : '' }}">{{ $label }}</a>
         @endforeach
     </div>
@@ -27,7 +27,7 @@
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <span style="background: linear-gradient(135deg, rgba(249,115,22,.16), rgba(236,72,153,.16)); color: var(--oranye-tua); box-shadow: inset 0 0 0 1.5px rgba(249,115,22,.3); border-radius: 999px; padding: 4px 14px; font-weight: 800; letter-spacing: .12em;">KODE {{ $order->kode_ambil }}</span>
                 <span class="badge {{ status_badge($order->status) }}">{{ \App\Models\Order::statusLabel($order->status) }}</span>
-                <span class="badge {{ $order->metode_bayar === 'saldo' ? 'badge-hijau' : 'badge-biru' }}">{{ $order->metode_bayar === 'saldo' ? '💰 Saldo' : 'QRIS' }}</span>
+                <span class="badge {{ $order->metode_bayar === 'saldo' ? 'badge-hijau' : ($order->metode_bayar === 'cash' ? 'badge-kuning' : 'badge-biru') }}">{{ metodeLabel($order->metode_bayar) }}</span>
                 @if ($order->jadwal_ambil)
                     <span class="badge badge-kuning">🕒 {{ $order->jadwal_ambil }}</span>
                 @endif
@@ -51,7 +51,18 @@
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <strong style="color: var(--oranye-tua);">{{ rupiah($order->total) }}</strong>
                 <div style="display: flex; gap: 8px;">
-                    @if ($order->status === 'diproses')
+                    @if ($order->status === 'menunggu')
+                        <form method="POST" action="{{ route('penjual.pesanan.status', $order) }}" onsubmit="return confirm('Batalkan pesanan {{ $order->kode_ambil }}?')" class="inline">
+                            @csrf
+                            <input type="hidden" name="status" value="dibatalkan">
+                            <button class="btn btn-merah btn-sm">Batalkan</button>
+                        </form>
+                        <form method="POST" action="{{ route('penjual.pesanan.status', $order) }}" class="inline">
+                            @csrf
+                            <input type="hidden" name="status" value="diproses">
+                            <button class="btn btn-hijau btn-sm">💵 Konfirmasi Bayar</button>
+                        </form>
+                    @elseif ($order->status === 'diproses')
                         <form method="POST" action="{{ route('penjual.pesanan.status', $order) }}" onsubmit="return confirm('Batalkan pesanan {{ $order->kode_ambil }}?')" class="inline">
                             @csrf
                             <input type="hidden" name="status" value="dibatalkan">

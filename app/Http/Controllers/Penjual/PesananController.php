@@ -15,12 +15,12 @@ class PesananController extends Controller
 
         $orders = Order::with('items')
             ->where('kantin_id', $kantinId)
-            ->when(in_array($filter, ['diproses', 'siap', 'selesai', 'dibatalkan'], true), fn ($q) => $q->where('status', $filter))
+            ->when(in_array($filter, ['menunggu', 'diproses', 'siap', 'selesai', 'dibatalkan'], true), fn ($q) => $q->where('status', $filter))
             ->latest()
             ->get();
 
         $aktif = Order::where('kantin_id', $kantinId)
-            ->whereIn('status', ['diproses', 'siap'])
+            ->whereIn('status', ['menunggu', 'diproses', 'siap'])
             ->count();
 
         return view('penjual.pesanan', [
@@ -47,10 +47,11 @@ class PesananController extends Controller
         abort_if($order->kantin_id !== $request->user()->kantin_id, 403, 'Pesanan ini bukan dari kantin Anda');
 
         $data = $request->validate([
-            'status' => ['required', 'in:diproses,siap,selesai,dibatalkan'],
+            'status' => ['required', 'in:menunggu,diproses,siap,selesai,dibatalkan'],
         ]);
 
         $boleh = [
+            'menunggu' => ['diproses', 'dibatalkan'],
             'diproses' => ['siap', 'dibatalkan'],
             'siap' => ['selesai'],
         ];

@@ -12,11 +12,13 @@
     <div class="grid-menu">
         @foreach ($menus as $menu)
             <div class="kartu-menu">
-                @if ($menu->foto)
-                    <img src="{{ asset('storage/'.$menu->foto) }}" alt="{{ $menu->nama }}" class="foto-menu">
-                @else
-                    <div class="emoji-besar">{{ $menu->emoji }}</div>
-                @endif
+                <div class="bingkai-foto">
+                    @if ($menu->foto)
+                        <img src="{{ asset('storage/'.$menu->foto) }}" alt="{{ $menu->nama }}" class="foto-menu">
+                    @else
+                        <div class="foto-kosong">Belum ada foto</div>
+                    @endif
+                </div>
                 <div class="nama-menu">{{ $menu->nama }}</div>
                 <div class="harga-menu">{{ rupiah($menu->harga) }}</div>
                 <div class="kategori-menu">{{ $menu->kategori }}</div>

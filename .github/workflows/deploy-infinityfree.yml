@@ -1,0 +1,73 @@
+name: Deploy to InfinityFree (FTPS)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      APP_ENV: production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, bcmath, ctype, fileinfo, json, tokenizer, xml, pdo_mysql
+          tools: composer:v2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
+
+      - name: Install Node dependencies & build assets
+        run: |
+          npm install
+          npm run build
+
+      - name: Write .env from secret
+        run: |
+          printf '%s\n' "$ENV_FILE" > .env
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+
+      - name: Generate APP_KEY
+        run: php artisan key:generate --force
+
+      - name: Prepare helper files at root (for htdocs)
+        run: |
+          cp infinityfree/.htaccess .htaccess
+          cp infinityfree/migrate-once.php migrate-once.php
+          php artisan config:cache || true
+
+      - name: Upload to InfinityFree via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          protocol: ftps
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          local-dir: ./
+          exclude: |
+            **/.git/**
+            **/.github/**
+            **/node_modules/**
+            **/tests/**
+            **/docs/**
+            **/infinityfree/**
+            **/.gitignore
+            **/.env.example
+            **/README.md
+            **/composer.lock
