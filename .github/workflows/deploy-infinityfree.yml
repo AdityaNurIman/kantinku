@@ -51,7 +51,7 @@ jobs:
           cp infinityfree/migrate-once.php migrate-once.php
           php artisan config:cache || true
 
-      - name: Upload to InfinityFree via FTPS
+      - name: Upload to InfinityFree via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           protocol: ftp
@@ -60,6 +60,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          dangerous-clean-slate: true
           local-dir: ./
           exclude: |
             **/.git/**
