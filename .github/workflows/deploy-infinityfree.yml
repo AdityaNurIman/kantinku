@@ -51,23 +51,29 @@ jobs:
           cp infinityfree/migrate-once.php migrate-once.php
           php artisan config:cache || true
 
-      - name: Upload to InfinityFree via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          protocol: ftp
-          port: 21
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
-          local-dir: ./
-          exclude: |
-            **/.git/**
-            **/.github/**
-            **/node_modules/**
-            **/tests/**
-            **/docs/**
-            **/infinityfree/**
-            **/.env.example
-            **/README.md
-            **/composer.lock
+      - name: Upload ke InfinityFree via lftp (retry otomatis)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y lftp
+          for i in 1 2 3 4 5; do
+            echo "=== percobaan upload ke-$i ==="
+            lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "ftp://$FTP_SERVER" <<EOF
+          set ftp:ssl-allow no
+          set ftp:passive-mode on
+          set net:timeout 60
+          set net:max-retries 5
+          set net:reconnect-interval 10
+          mirror -R --parallel=5 --verbose=0 \
+            --exclude .git --exclude .github --exclude node_modules \
+            --exclude tests --exclude docs --exclude infinityfree \
+            --exclude .env.example --exclude README.md --exclude composer.lock \
+            ./ $FTP_SERVER_DIR
+          bye
+          EOF
+            if [ $? -eq 0 ]; then echo "UPLOAD SUKSES"; break; fi
+            echo "gagal, coba lagi setelah 15 dtk..."; sleep 15
+          done
