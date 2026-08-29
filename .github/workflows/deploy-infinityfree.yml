@@ -69,7 +69,6 @@ jobs:
             **/tests/**
             **/docs/**
             **/infinityfree/**
-            **/.gitignore
             **/.env.example
             **/README.md
             **/composer.lock
