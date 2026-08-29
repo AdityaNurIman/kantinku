@@ -703,5 +703,89 @@
     @endif
 
     @yield('konten')
+
+    <script>
+        // AJAX untuk keranjang (tambah/kurangi/hapus) — tanpa reload halaman.
+        document.addEventListener('submit', async function (e) {
+            const form = e.target;
+            const action = form.getAttribute('action') || '';
+            if (action.indexOf('/keranjang/') === -1) return;
+
+            e.preventDefault();
+            const btn = form.querySelector('button[type="submit"]');
+            const original = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span style="opacity:.6">…</span>'; }
+
+            try {
+                const r = await fetch(action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    body: new URLSearchParams(new FormData(form)),
+                });
+                const d = await r.json().catch(() => ({}));
+                if (!d.ok) {
+                    alert(d.msg || 'Gagal memproses keranjang.');
+                    if (btn) { btn.disabled = false; btn.innerHTML = original; }
+                    return;
+                }
+                applyCart(d, form, btn, original);
+            } catch (err) {
+                location.reload();
+            }
+        });
+
+        function applyCart(d, form, btn, original) {
+            document.querySelectorAll('a.nav-link, a.bn-item').forEach(function (a) {
+                if (a.textContent.indexOf('Keranjang') !== -1) {
+                    let badge = a.querySelector('.nav-badge, .bn-badge');
+                    if (d.cartCount > 0) {
+                        if (!badge) {
+                            badge = document.createElement('span');
+                            badge.className = a.classList.contains('bn-item') ? 'bn-badge' : 'nav-badge';
+                            a.appendChild(badge);
+                        }
+                        badge.textContent = d.cartCount;
+                    } else if (badge) {
+                        badge.remove();
+                    }
+                }
+            });
+
+            const q = document.getElementById('cart-bar-qty');
+            const t = document.getElementById('cart-bar-total');
+            const bar = document.getElementById('cart-bar');
+            if (q) q.textContent = d.cartCount + ' item';
+            if (t) t.textContent = d.total;
+            if (bar) bar.style.display = d.cartCount > 0 ? 'flex' : 'none';
+
+            const tot = document.getElementById('cart-total');
+            if (tot) tot.textContent = d.total;
+
+            const row = form.closest('.baris-keranjang');
+            if (row) {
+                if (d.qty < 1) {
+                    row.remove();
+                    if (d.empty) location.reload();
+                    return;
+                }
+                const qtyEl = row.querySelector('.qty-keranjang');
+                const subEl = row.querySelector('.subtotal-keranjang');
+                if (qtyEl) qtyEl.textContent = d.qty;
+                if (subEl) subEl.textContent = d.subtotal;
+                if (btn) { btn.disabled = false; btn.innerHTML = original; }
+                return;
+            }
+
+            if (btn) {
+                if (d.qty > 0) {
+                    btn.className = 'btn btn-abu btn-sm btn-block';
+                    btn.innerHTML = 'Di keranjang: ' + d.qty + '× — tambah lagi';
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = original;
+                }
+            }
+        }
+    </script>
 </body>
 </html>

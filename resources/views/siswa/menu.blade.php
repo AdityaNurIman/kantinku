@@ -42,14 +42,12 @@
         @include('siswa.partials.daftar-menu')
     </div>
 
-    @if ($cartQty > 0)
-        <div class="kartu cart-bar" style="position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.12);">
-            <span style="font-weight: 700;">🛒 {{ $cartQty }} item</span>
-            <span style="font-weight: 800; color: var(--oranye-tua);">{{ rupiah($cartTotal) }}</span>
-            <div class="spacer"></div>
-            <a href="{{ route('siswa.keranjang') }}" class="btn btn-hijau">Lihat Keranjang</a>
-        </div>
-    @endif
+    <div id="cart-bar" class="kartu cart-bar" style="position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.12); {{ $cartQty > 0 ? '' : 'display: none;' }}">
+        <span id="cart-bar-qty" style="font-weight: 700;">🛒 {{ $cartQty }} item</span>
+        <span id="cart-bar-total" style="font-weight: 800; color: var(--oranye-tua);">{{ rupiah($cartTotal) }}</span>
+        <div class="spacer"></div>
+        <a href="{{ route('siswa.keranjang') }}" class="btn btn-hijau">Lihat Keranjang</a>
+    </div>
 
     <script>
         (() => {

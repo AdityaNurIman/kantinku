@@ -85,7 +85,7 @@ class MenuController extends Controller
     public function tambah(Request $request, Menu $menu)
     {
         if (! $menu->tersedia) {
-            return back()->with('error', 'Menu sedang tidak tersedia');
+            return $this->ajaxError($request, 'Menu sedang tidak tersedia');
         }
 
         $cart = session('cart', []);
@@ -97,8 +97,8 @@ class MenuController extends Controller
                 ->first();
 
             if ($kantinLain) {
-                return back()->with(
-                    'error',
+                return $this->ajaxError(
+                    $request,
                     "Keranjang berisi menu dari {$kantinLain->kantin->nama}. Kosongkan keranjang dulu untuk memesan dari {$menu->kantin->nama}."
                 );
             }
@@ -108,12 +108,16 @@ class MenuController extends Controller
             $sisa = $menu->stok - ($cart[$menu->id] ?? 0);
 
             if ($sisa < 1) {
-                return back()->with('error', "Stok {$menu->nama} tinggal {$menu->stok} porsi");
+                return $this->ajaxError($request, "Stok {$menu->nama} tinggal {$menu->stok} porsi");
             }
         }
 
         $cart[$menu->id] = min(($cart[$menu->id] ?? 0) + 1, 99);
         session(['cart' => $cart]);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return $this->jsonCart($cart, $menu);
+        }
 
         return back()->with('sukses', "{$menu->nama} ditambahkan ke keranjang");
     }
@@ -130,6 +134,10 @@ class MenuController extends Controller
 
         session(['cart' => $cart]);
 
+        if ($request->ajax() || $request->wantsJson()) {
+            return $this->jsonCart($cart, $menu);
+        }
+
         return back();
     }
 
@@ -139,14 +147,50 @@ class MenuController extends Controller
         unset($cart[$menu->id]);
         session(['cart' => $cart]);
 
+        if ($request->ajax() || $request->wantsJson()) {
+            return $this->jsonCart($cart, $menu);
+        }
+
         return back();
     }
 
-    public function kosongkan()
+    public function kosongkan(Request $request)
     {
         session()->forget('cart');
 
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['ok' => true, 'cartCount' => 0, 'empty' => true, 'total' => rupiah(0)]);
+        }
+
         return back();
+    }
+
+    private function jsonCart(array $cart, Menu $menu): \Illuminate\Http\JsonResponse
+    {
+        $qty = $cart[$menu->id] ?? 0;
+        $subtotal = $qty * $menu->harga;
+        $total = Menu::whereIn('id', array_keys($cart))->get()->sum(
+            fn (Menu $m) => $m->harga * ($cart[$m->id] ?? 0)
+        );
+
+        return response()->json([
+            'ok' => true,
+            'menu_id' => $menu->id,
+            'qty' => $qty,
+            'subtotal' => rupiah($subtotal),
+            'total' => rupiah($total),
+            'cartCount' => array_sum($cart),
+            'empty' => array_sum($cart) === 0,
+        ]);
+    }
+
+    private function ajaxError(Request $request, string $msg)
+    {
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['ok' => false, 'msg' => $msg], 422);
+        }
+
+        return back()->with('error', $msg);
     }
 
     public function keranjang()

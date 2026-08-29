@@ -31,7 +31,7 @@
                             @csrf
                             <button class="qty-btn" title="Kurangi">−</button>
                         </form>
-                        <strong style="min-width: 26px; text-align: center;">{{ $line['qty'] }}</strong>
+                        <strong class="qty-keranjang" style="min-width: 26px; text-align: center;">{{ $line['qty'] }}</strong>
                         <form method="POST" action="{{ route('siswa.keranjang.tambah', $line['menu']) }}" class="inline">
                             @csrf
                             <button class="qty-btn" title="Tambah">+</button>
@@ -52,7 +52,7 @@
                 </form>
                 <div style="text-align: right;">
                     <div style="color: var(--abu); font-size: .85rem;">Total</div>
-                    <div style="font-size: 1.5rem; font-weight: 900; color: var(--oranye-tua);">{{ rupiah($total) }}</div>
+                    <div id="cart-total" style="font-size: 1.5rem; font-weight: 900; color: var(--oranye-tua);">{{ rupiah($total) }}</div>
                 </div>
             </div>
         </div>
