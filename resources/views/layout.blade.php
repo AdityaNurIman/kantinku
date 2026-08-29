@@ -346,6 +346,22 @@
             border-bottom: 1.5px dashed rgba(139, 92, 246, .18);
         }
         .baris-keranjang:last-of-type { border-bottom: none; }
+        .info-keranjang { flex: 1; min-width: 0; }
+        .aksi-keranjang { display: flex; align-items: center; gap: 8px; }
+        .subtotal-keranjang { min-width: 90px; text-align: right; }
+        @media (max-width: 560px) {
+            .baris-keranjang { flex-wrap: wrap; gap: 8px; }
+            .info-keranjang { flex: 1 1 calc(100% - 56px); }
+            .aksi-keranjang {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 6px 10px;
+                padding-top: 4px;
+                border-top: 1px dashed rgba(139, 92, 246, .18);
+            }
+            .subtotal-keranjang { margin-left: auto; min-width: 0; }
+        }
         .qty-btn {
             width: 32px; height: 32px;
             border-radius: 11px;

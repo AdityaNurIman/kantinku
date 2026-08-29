@@ -22,24 +22,26 @@
                     @else
                         <span class="foto-kecil-kosong">🍽️</span>
                     @endif
-                    <div style="flex: 1;">
+                    <div class="info-keranjang">
                         <div style="font-weight: 700;">{{ $line['menu']->nama }}</div>
                         <div style="font-size: .84rem; color: var(--abu);">{{ rupiah($line['menu']->harga) }} / porsi</div>
                     </div>
-                    <form method="POST" action="{{ route('siswa.keranjang.kurangi', $line['menu']) }}" class="inline">
-                        @csrf
-                        <button class="qty-btn" title="Kurangi">−</button>
-                    </form>
-                    <strong style="min-width: 26px; text-align: center;">{{ $line['qty'] }}</strong>
-                    <form method="POST" action="{{ route('siswa.keranjang.tambah', $line['menu']) }}" class="inline">
-                        @csrf
-                        <button class="qty-btn" title="Tambah">+</button>
-                    </form>
-                    <strong style="min-width: 90px; text-align: right;">{{ rupiah($line['subtotal']) }}</strong>
-                    <form method="POST" action="{{ route('siswa.keranjang.hapus', $line['menu']) }}" class="inline">
-                        @csrf
-                        <button class="btn btn-merah btn-sm" title="Hapus item">✕</button>
-                    </form>
+                    <div class="aksi-keranjang">
+                        <form method="POST" action="{{ route('siswa.keranjang.kurangi', $line['menu']) }}" class="inline">
+                            @csrf
+                            <button class="qty-btn" title="Kurangi">−</button>
+                        </form>
+                        <strong style="min-width: 26px; text-align: center;">{{ $line['qty'] }}</strong>
+                        <form method="POST" action="{{ route('siswa.keranjang.tambah', $line['menu']) }}" class="inline">
+                            @csrf
+                            <button class="qty-btn" title="Tambah">+</button>
+                        </form>
+                        <strong class="subtotal-keranjang">{{ rupiah($line['subtotal']) }}</strong>
+                        <form method="POST" action="{{ route('siswa.keranjang.hapus', $line['menu']) }}" class="inline">
+                            @csrf
+                            <button class="btn btn-merah btn-sm" title="Hapus item">✕</button>
+                        </form>
+                    </div>
                 </div>
             @endforeach
 
